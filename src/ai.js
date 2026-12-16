@@ -173,6 +173,23 @@ export async function downloadPdf(record) {
     </div>`;
   document.body.appendChild(page);
   await Promise.all([...page.querySelectorAll('img')].map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
+  // The PDF renderer ignores object-fit, so crop photos to their box by hand
+  const cover = async (img) => {
+    const box = img.parentElement.classList.contains('pdf-img') ? img.parentElement : img;
+    const { width: w, height: h } = box.getBoundingClientRect();
+    if (!w || !h || !img.naturalWidth) return;
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const sw = w / scale, sh = h / scale;
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * 2); c.height = Math.round(h * 2);
+    c.getContext('2d').drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    try {
+      img.src = c.toDataURL('image/jpeg', 0.92);
+      img.style.width = `${w}px`; img.style.height = `${h}px`;
+      await new Promise((r) => { if (img.complete) r(); else { img.onload = r; img.onerror = r; } });
+    } catch { /* leave it as it was */ }
+  };
+  await Promise.all([...page.querySelectorAll('.pdf-img img, .pdf-tries img')].map(cover));
   try {
     const canvas = await html2canvas(page, { scale: 2, backgroundColor: '#ffffff' });
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
