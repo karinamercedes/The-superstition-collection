@@ -291,7 +291,7 @@ export default function App() {
     const el = viewRef.current;
     const onWheel = (e) => {
       e.preventDefault();
-      nudge((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) / scale);
+      nudge((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / scale);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
