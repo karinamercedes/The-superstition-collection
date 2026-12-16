@@ -50,6 +50,7 @@ export async function understand({ audio, text, feedback, previous }) {
       culture: '',
       explanation: '',
       fits: true,
+      place: 'table',
       subject: 'thing',
       demo: true,
     };

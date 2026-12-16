@@ -1,7 +1,7 @@
 import { gemini, imageOf, send, readBody, IMAGE_MODEL } from './_gemini.js';
 
 // Turn the approved photo into an illustration in Michi's style for the house.
-const STYLE = `Redraw the main object from the last image as an illustration in the exact drawing style of the first two images: hand-drawn black ink line art, slightly wobbly confident lines, light diagonal hatching for shadows, flat muted colour fills, no gradients, no realistic shading. Straight-on front view, no perspective. Single isolated object, centred, fully visible, on a solid flat bright green (#00FF00) background. No floor, no shadow, no text.`;
+const STYLE = `Redraw the main object from the last image as an illustration in the exact drawing style of the first two images: hand-drawn black ink line art, slightly wobbly confident lines, light diagonal hatching for shadows, flat muted colour fills, no gradients, no realistic shading. Straight-on front view, no perspective. Draw ONLY the main object named below, alone. Do not draw the furniture or surface it rests on (no bed, table, shelf, pillow or floor) and no other objects. Single isolated object, centred, fully visible, on a solid flat bright green (#00FF00) background. No floor, no shadow, no text.`;
 
 async function asPart(url) {
   const r = await fetch(url);

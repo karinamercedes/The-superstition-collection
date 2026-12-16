@@ -237,7 +237,26 @@ export const KITCHEN = {
 export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-pot': 46, board: 64, pot: 46 };
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 
-// Where a newly shared object goes, by the room the AI picks for it.
+// Vertical sections of every room (the x where each section ends). Like one
+// directional speaker each: a section shows one object at a time.
+export const SECTION_BOUNDS = {
+  kitchen: [[240, 'sink'], [420, 'hob'], [680, 'shelves'], [1000, 'table']],
+  entrance: [[1200, 'left'], [1400, 'door'], [1600, 'console']],
+  bedroom: [[1850, 'bed'], [2050, 'bedside'], [2300, 'drawers'], [2650, 'wardrobe']],
+  bathroom: [[2830, 'toilet'], [3000, 'sink'], [3300, 'bath']],
+};
+export const sectionOf = (room, x) => (SECTION_BOUNDS[room] || []).find(([end]) => x < end)?.[1];
+
+// The surfaces the AI can put a visitor's object on, room by room. The object
+// sits on the existing furniture and takes over that section.
+export const PLACES = {
+  kitchen: { table: [780, 389], counter: [82, 355], hob: [326, 349], cupboard: [477, 355], shelf: [575, 246], floor: [560, 545] },
+  entrance: { console: [1540, 374], hook: [1108, 300], floor: [1230, 545] },
+  bedroom: { bed: [1755, 418], 'bedside table': [1945, 414], drawers: [2140, 359], wardrobe: [2462, 184], floor: [2030, 545] },
+  bathroom: { shelf: [2752, 272], sink: [2870, 312], floor: [3020, 545] },
+};
+
+// Where a newly shared object goes, by the room the AI picks for it (fallback).
 export const SHARED_SPOT = {
   kitchen: 'kitchen-shared',
   entrance: 'entrance-shared',

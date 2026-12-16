@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import House from './House';
 import Share from './Share';
-import { ITEMS, SPOTS, STORIES, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, SHARED_SPOT, PANTRY_SPOTS } from './data';
+import { ITEMS, SPOTS, STORIES, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf } from './data';
 import './App.css';
 
 const mod = (n, m) => ((n % m) + m) % m;
@@ -56,10 +56,27 @@ const photoSrc = (s) => s.photoUrl || (s.photo ? `photos/${s.photo}` : null);
 
 const isPantry = (s) => s.spot?.startsWith('pantry-');
 
+const SPOT_BY_ID = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
+
+// A visitor's object takes over its section: the newest one in a section wins,
+// and every other object in that section steps aside.
+function sectionOwners(stories) {
+  const owners = {};
+  stories.filter((s) => s.place).forEach((s) => { owners[`${s.room}:${s.section}`] = s.id; });
+  return owners;
+}
+
 function placeStories(placed, stories, pantryView = {}) {
   const bySpot = {};
   const add = (spotId, story) => { (bySpot[spotId] ||= []).push(story); };
-  stories.filter((s) => !MOVING.has(s.id) && !isPantry(s)).forEach((s) => add(s.spot, s));
+  const owners = sectionOwners(stories);
+  const free = (s) => {
+    const spot = s.place ? s : SPOT_BY_ID[s.spot];
+    if (!spot) return true;
+    const owner = owners[`${spot.room}:${sectionOf(spot.room, spot.x)}`];
+    return !owner || owner === s.id;
+  };
+  stories.filter((s) => !MOVING.has(s.id) && !isPantry(s) && free(s)).forEach((s) => add(s.spot, s));
   // the pantry: each shelf spot shows one picture from the archive at a time
   const pantryById = Object.fromEntries(stories.filter(isPantry).map((s) => [s.id, s]));
   Object.entries(pantryView).forEach(([spot, id]) => { if (pantryById[id]) add(spot, pantryById[id]); });
@@ -77,7 +94,8 @@ function SpotButton({ className, ...rest }) {
 function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight }) {
   const bySpot = placeStories(placed, stories, pantryView);
   const slow = Math.floor(tick / 2);
-  return SPOTS.map((spot) => {
+  const visitorSpots = stories.filter((s) => s.place).map((s) => ({ id: s.spot, room: s.room, x: s.x, y: s.y, h: 46, archive: 'house' }));
+  return [...SPOTS, ...visitorSpots].map((spot) => {
     const here = bySpot[spot.id];
     if (!here || !here.length) return null;
     // an open story keeps its spot still
@@ -171,14 +189,20 @@ export default function App() {
   const stories = useMemo(() => [...STORIES, ...shared], [shared]);
   const addShared = (r) => {
     let spot;
-    if (r.right) spot = SHARED_SPOT[r.room] || SHARED_SPOT.kitchen;
-    else {
-      const used = new Set(stories.map((s) => s.spot));
-      spot = PANTRY_SPOTS.find((p) => !used.has(p)) || PANTRY_SPOTS[0];
+    const room = r.right && PLACES[r.room] ? r.room : 'kitchen';
+    if (r.right) {
+      // on the surface the AI picked, falling back to the room's first one
+      const at = PLACES[room][r.place] || Object.values(PLACES[room])[0];
+      const story = { ...r, room, place: r.place in PLACES[room] ? r.place : Object.keys(PLACES[room])[0], spot: `visitor-${r.id}`, x: at[0], y: at[1], section: sectionOf(room, at[0]) };
+      setShared((list) => [...list, story]);
+      return { id: story.id, room };
     }
-    const story = { ...r, spot };
+    // a wrong image goes to the first free pantry spot
+    const used = new Set(stories.map((s) => s.spot));
+    spot = PANTRY_SPOTS.find((p) => !used.has(p)) || PANTRY_SPOTS[0];
+    const story = { ...r, place: undefined, spot };
     setShared((list) => [...list, story]);
-    return { id: story.id, room: r.right ? (SHARED_SPOT[r.room] ? r.room : 'kitchen') : 'pantry' };
+    return { id: story.id, room: 'pantry' };
   };
   const [modal, setModal] = useState(null);
   const tick = useTick(CYCLE_MS);
@@ -194,7 +218,7 @@ export default function App() {
   const [positions, setPositions] = useState(START);
   const turn = useRef(0);
   const openRef = useRef(null);
-  const taken = useMemo(() => new Set(KITCHEN.sections.filter((sec) => sec.shared && shared.some((s) => s.spot === sec.shared)).map((sec) => sec.id)), [shared]);
+  const taken = useMemo(() => new Set(shared.filter((s) => s.place && s.room === 'kitchen').map((s) => s.section)), [shared]);
   const takenRef = useRef(taken);
   takenRef.current = taken;
   useEffect(() => { openRef.current = open; }, [open]);

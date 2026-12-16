@@ -5,7 +5,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
     const { understanding: u, feedbacks = [] } = await readBody(req);
-    let prompt = `An editorial still-life photograph of ${u.object}, resting on a neutral domestic surface. It must clearly show: ${u.detail}. Natural soft indoor daylight, clean minimalist composition, no people, no text.
+    const where = u.place && u.place !== 'floor' ? `on a ${u.place} in a ${u.room}` : `in a ${u.room}`;
+    let prompt = `An editorial still-life photograph of ${u.object}, ${where}. It must clearly show: ${u.detail}. Natural soft indoor daylight, clean minimalist composition, no people, no text.
 This is for the superstition "${u.titleEn}": ${u.translation}`;
     if (feedbacks.length) prompt += `\nPrevious attempts were wrong. The visitor said: ${feedbacks.join(' / ')}. Fix this.`;
     const out = await gemini(IMAGE_MODEL, [{ text: prompt }], { responseModalities: ['IMAGE'] });

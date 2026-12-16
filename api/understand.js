@@ -9,9 +9,10 @@ Reply with JSON only, with these fields:
 - "titleEn": a short title for the superstition in English, 2 to 6 words.
 - "titleOriginal": the same title in the visitor's language.
 - "translation": a plain English translation of the transcript.
-- "object": the single everyday object the superstition is about, in English, in its state if the state matters (for example "a spilled salt shaker").
+- "object": the single main object the superstition is about, in English, in its state if the state matters (for example "a spilled salt shaker"). Only the protagonist: never the furniture or surface it rests on (for a hat left on a bed, the object is "a hat", not "a hat on a bed").
 - "kind": "object", "furniture" or "part of the house" (for example a door, a window, a threshold).
 - "room": one of "kitchen", "entrance", "bedroom", "bathroom": where this object would be in a home.
+- "place": where the object sits in that room. Pick exactly one of: kitchen: "table", "counter", "hob", "cupboard", "shelf", "floor"; entrance: "console", "hook", "floor"; bedroom: "bed", "bedside table", "drawers", "wardrobe", "floor"; bathroom: "shelf", "sink", "floor". If the story names where it goes (on the bed, on the table), use that.
 - "detail": the one detail an image must show for the superstition to make sense.
 - "fits": true if the superstition is about something that can be in a home (an everyday object, a piece of furniture or a part of the house such as a door, a ceiling or a floor); false if it is about a person (a relative, a friend, anyone), an animal, a place outside the home, a vehicle, a time, a number or anything else a house cannot hold. The house never holds people.
 - "subject": "person" if the superstition is about a person or what a person does without an object at its centre (for example an aunt who never dances), otherwise "thing".

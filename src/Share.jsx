@@ -160,6 +160,7 @@ export default function Share({ onClose, onAdd }) {
       photoUrl: photo?.url,
       iconUrl: ic?.url,
       room: u.room,
+      place: u.place,
       right,
       feedback: right ? undefined : imageFeedback.join(' '),
     };
