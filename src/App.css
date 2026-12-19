@@ -33,21 +33,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .top-buttons { display: flex; gap: 14px; justify-content: flex-end; }
 .btn {
-  border: 2px solid var(--ink);
-  padding: 3px 10px;
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 4px 12px;
   font-size: 17px;
   letter-spacing: 0.02em;
   white-space: nowrap;
   text-transform: uppercase;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.08);
 }
-.btn-green { background: var(--green); }
-.btn-peach { background: var(--peach); }
+.btn > span { position: relative; }
+/* Michi's buttons: a flat colour inside one hand-drawn ink line */
+.btn-green { --btn-fill: var(--green); }
+.btn-peach { --btn-fill: var(--peach); }
 .about-tab { transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .about-tab:hover { color: #fff; transform: translateY(-5px); }
 .btn { transition: transform 180ms ease, box-shadow 180ms ease; }
 .btn { transition: transform 180ms ease, background 180ms ease, color 180ms ease; }
-.btn:hover { transform: translateY(-3px); background: var(--paper); color: var(--ink); }
+.btn:hover { transform: translateY(-3px); --btn-fill: var(--paper); color: var(--ink); }
 
 .title { margin: 0; line-height: 0; }
 .title img { display: block; height: clamp(52px, 5.8vw, 80px); width: auto; }

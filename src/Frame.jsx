@@ -32,7 +32,7 @@ function wobbly(seed, steps = 9, amp = 5) {
 export default function Frame({ seed = 1, fill = 'none', stroke = 'var(--ink)', width = 2, className = '' }) {
   return (
     <svg className={`frame ${className}`} viewBox="-6 -6 1012 1012" preserveAspectRatio="none" aria-hidden="true">
-      <path d={wobbly(seed)} fill={fill} stroke={stroke} strokeWidth={width} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <path d={wobbly(seed)} style={{ fill, stroke }} strokeWidth={width} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }

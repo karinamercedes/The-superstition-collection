@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import House from './House';
 import Share from './Share';
+import Frame from './Frame';
 import { ITEMS, SPOTS, STORIES, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf } from './data';
 import './App.css';
 
@@ -380,8 +381,8 @@ export default function App() {
     <div className={`app${modal === 'about' ? ' about-open' : ''}`}>
       <header className="top">
         <div className="top-buttons">
-          <button className="btn btn-green" onClick={() => goTo('kitchen')}>Explore the house</button>
-          <button className="btn btn-peach" onClick={() => goTo('pantry')}>AI wrong collection</button>
+          <button className="btn btn-green" onClick={() => goTo('kitchen')}><Frame seed={11} fill="var(--btn-fill)" width={1.75} /><span>Explore the house</span></button>
+          <button className="btn btn-peach" onClick={() => goTo('pantry')}><Frame seed={23} fill="var(--btn-fill)" width={1.75} /><span>AI wrong collection</span></button>
         </div>
         <h1 className="title">
           <img src="logo.svg" alt="The Superstition Collection" />
