@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { understand, transcribe, makeImage, makeIcon, downloadPdf, kindText } from './ai';
+import Frame from './Frame';
 
 const MAX_SECONDS = 60; // a story card holds about a minute of speech
 const MAX_CHARS = 500;
 const MAX_IMAGE_TRIES = 2;
+// Step numbers shown in the panel, as in Michi's design
+const STEP_NO = {
+  tell: 1, transcribing: 1, check: 2, thinking: 3, review: 4, 'story-feedback': 4,
+  drawing: 5, image: 6, 'image-feedback': 6, consent: 7, 'no-fit': 7, name: 7, recap: 8, end: 8,
+};
+const TOTAL_STEPS = 8;
 
 const Mic = () => (
   <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
@@ -99,8 +106,8 @@ function Teller({ prompt, placeholder, onSubmit, submitLabel = 'Continue', recor
 
 function Thinking({ text }) {
   return (
-    <div className="thinking">
-      <span className="dot" /><span className="dot" /><span className="dot" />
+    <div className="loading-box">
+      <Frame seed={7} fill="var(--peach)" />
       <p>{text}</p>
     </div>
   );
@@ -118,6 +125,10 @@ export default function Share({ onClose, onAdd }) {
   const [right, setRight] = useState(null);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState(null);
+  const [icons, setIcons] = useState([]); // one per image try
+  const [draft, setDraft] = useState(''); // the story as text, before the AI reads it
+  const [spoken, setSpoken] = useState(false);
+  const [checkFrom, setCheckFrom] = useState('tell');
   const [added, setAdded] = useState(null);
 
   const go = (next) => { history.current.push(step); setStep(next); setError(''); };
@@ -129,25 +140,40 @@ export default function Share({ onClose, onAdd }) {
       const res = await understand({ ...input, feedback, previous: u });
       setU(res);
       setStep('review');
-    } catch (e) { fail(e, feedback ? 'story-feedback' : 'tell'); }
+    } catch (e) { fail(e, 'check'); }
+  };
+
+  // A recording is written out first, so the visitor can fix what was misheard.
+  // After that the story goes to the AI and can't be changed.
+  const submitStory = async (input, from) => {
+    if (from === 'story-feedback' && u) setStoryFeedback((l) => [...l, u.titleEn]);
+    setCheckFrom(from);
+    if (input.text) { setSpoken(false); setDraft(input.text); go('check'); return; }
+    setSpoken(true);
+    go('transcribing');
+    try {
+      const said = await transcribe(input.audio);
+      setDraft(said.slice(0, MAX_CHARS));
+      setStep('check');
+    } catch (e) { fail(e, from); }
   };
 
   const runImage = async (feedbacks) => {
     setStep('drawing');
     try {
       const img = await makeImage(u, feedbacks);
+      // the illustration for the house is made from the photo, so both can be judged together
+      let ic = null;
+      if (u.fits !== false) { try { ic = await makeIcon(img, u.object); } catch { ic = null; } }
       setImages((list) => [...list, img]);
+      setIcons((list) => [...list, ic]);
       setStep('image');
     } catch (e) { fail(e, 'image-feedback'); }
   };
 
-  const finish = async () => {
-    go('icon');
+  const finish = () => {
     const photo = images[images.length - 1];
-    let ic = null;
-    if (right) {
-      try { ic = await makeIcon(photo, u.object); } catch { ic = null; }
-    }
+    const ic = right ? icons[icons.length - 1] : null;
     setIcon(ic);
     const record = {
       id: `shared-${Date.now()}`,
@@ -174,20 +200,28 @@ export default function Share({ onClose, onAdd }) {
   });
 
   const photo = images[images.length - 1];
+  const pictured = icons[icons.length - 1];
+  const stepNo = STEP_NO[step];
   // Something a house can't hold (a person, a car…) can still be pictured, but not added
   const afterImage = u?.fits === false ? 'no-fit' : 'consent';
 
   return (
     <div className="card-wrap dim share-wrap" onClick={onClose}>
       <div className="share" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Share a superstition">
-        <button className="card-close" onClick={onClose} aria-label="Close">
-          <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3L19 19M19 3L3 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-        </button>
+        <Frame seed={3} fill="var(--paper)" className="under" />
+        <div className="share-bar">
+          <span>Share a superstition</span>
+          <button className="share-close" onClick={onClose} aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3L19 19M19 3L3 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <Frame seed={3} className="over" />
 
+        <div className="share-body">
+        {stepNo && <p className="share-step-no">Step {String(stepNo).padStart(2, '0')} of {String(TOTAL_STEPS).padStart(2, '0')}</p>}
         <div className="share-step" key={step}>
           {step === 'intro' && (
             <>
-              <h2 className="share-title">Share a superstiti<span className="oo">o</span>n</h2>
               <p className="share-intro">
                 I'm an AI, and I'm the host of this house. I want to fill it with the everyday objects that hold
                 meaning for people across the world. I value every culture, and everyone is welcome in my house.
@@ -211,11 +245,33 @@ export default function Share({ onClose, onAdd }) {
                 find it a place in the house. If I get it wrong, my mistake goes into the AI wrong collection, so
                 others can see where I misunderstood.
               </p>
-              <Teller placeholder="Write your superstition in any language…" onSubmit={(input) => { setStory(input); runUnderstand(input); }} />
+              <Teller placeholder="Write your superstition in any language…" onSubmit={(input) => submitStory(input, 'tell')} />
             </>
           )}
 
-          {step === 'thinking' && <Thinking text="Listening to your story…" />}
+          {step === 'transcribing' && <Thinking text="Turning your recording into text…" />}
+
+          {step === 'check' && (
+            <>
+              <h2 className="share-heading">Check your story</h2>
+              <p className="share-intro">
+                {spoken
+                  ? "This is what I heard. If a word came out wrong, fix it here or record it again."
+                  : 'This is your story as you wrote it. You can still change it here.'}
+                {' '}Once you continue, I'll read it and tell you what I understood, and the story can't be changed after that.
+              </p>
+              <div className="type">
+                <textarea value={draft} onChange={(e) => setDraft(e.target.value.slice(0, MAX_CHARS))} rows={7} maxLength={MAX_CHARS} aria-label="Your story" />
+                <p className="share-count">{draft.length} / {MAX_CHARS}</p>
+              </div>
+              <div className="share-actions">
+                <button className="share-btn" disabled={!draft.trim()} onClick={() => { const text = draft.trim(); setStory({ text }); runUnderstand({ text }); }}>Continue</button>
+                <button className="share-btn outline" onClick={() => go(checkFrom)}>{spoken ? 'Record again' : 'Start again'}</button>
+              </div>
+            </>
+          )}
+
+          {step === 'thinking' && <Thinking text="Preparing your story card…" />}
 
           {step === 'review' && u && (
             <>
@@ -242,27 +298,33 @@ export default function Share({ onClose, onAdd }) {
               <Teller
                 placeholder="Write your superstition again, in any language…"
                 recordLabel="Tap to tell your story again"
-                onSubmit={(input) => {
-                  setStoryFeedback((l) => [...l, u.titleEn]);
-                  setStory(input);
-                  history.current.pop();
-                  runUnderstand(input);
-                }}
+                onSubmit={(input) => submitStory(input, 'story-feedback')}
               />
             </>
           )}
 
-          {step === 'drawing' && <Thinking text="Imagining your object…" />}
+          {step === 'drawing' && <Thinking text={u?.fits === false ? 'Creating your image…' : 'Creating your icon and image…'} />}
 
           {step === 'image' && photo && (
             <>
               <p className="share-kicker">{images.length > 1 ? `Try ${images.length} of ${MAX_IMAGE_TRIES}` : 'This is how I picture it'}</p>
               <h2 className="share-heading">{u.titleEn}</h2>
-              <img className="share-photo" src={photo.url} alt={`The AI's image of ${u.object}`} />
-              <p className="share-question">Does this image reflect your superstition?</p>
+              <div className={`share-pair${pictured ? '' : ' single'}`}>
+                {pictured && (
+                  <figure>
+                    <img className="share-icon" src={pictured.url} alt={`The AI's illustration of ${u.object}`} />
+                    <figcaption>This illustration will appear in the house.</figcaption>
+                  </figure>
+                )}
+                <figure>
+                  <img className="share-photo" src={photo.url} alt={`The AI's image of ${u.object}`} />
+                  <figcaption>This image will appear on your story card.</figcaption>
+                </figure>
+              </div>
+              <p className="share-question">{pictured ? 'Do these images reflect your superstition?' : 'Does this image reflect your superstition?'}</p>
               <div className="share-actions">
-                <button className="share-btn" onClick={() => { setRight(true); go(afterImage); }}>Yes, it does</button>
-                <button className="share-btn outline" onClick={() => go('image-feedback')}>No, it doesn't</button>
+                <button className="share-btn" onClick={() => { setRight(true); go(afterImage); }}>{pictured ? 'Yes, they do' : 'Yes, it does'}</button>
+                <button className="share-btn outline" onClick={() => go('image-feedback')}>{pictured ? "No, they don't" : "No, it doesn't"}</button>
               </div>
             </>
           )}
@@ -271,7 +333,7 @@ export default function Share({ onClose, onAdd }) {
             <>
               <h2 className="share-heading">What did I get wrong?</h2>
               <Teller
-                placeholder="Tell me what's missing or wrong in the image…"
+                placeholder={pictured ? "Tell me what's missing or wrong in the images…" : "Tell me what's missing or wrong in the image…"}
                 maxChars={300}
                 recordLabel="Tap to tell me what's wrong"
                 submitLabel={images.length < MAX_IMAGE_TRIES ? 'Try again' : 'Send'}
@@ -339,8 +401,6 @@ export default function Share({ onClose, onAdd }) {
             </>
           )}
 
-          {step === 'icon' && <Thinking text={right ? 'Drawing your object for the house…' : 'Putting it on the pantry shelf…'} />}
-
           {step === 'recap' && (
             <>
               <p className="share-kicker">{name.trim() ? `Thank you, ${name.trim()}` : 'Thank you'}</p>
@@ -384,6 +444,7 @@ export default function Share({ onClose, onAdd }) {
         </div>
 
         {error && <p className="share-error">{error}</p>}
+        </div>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ const mod = (n, m) => ((n % m) + m) % m;
 // Every picture the house needs, loaded before the house is shown
 const ALL_IMAGES = [
   ...new Set([
+    'logo.svg',
     ...ITEMS.map((i) => `items/${i.src}.webp`),
     ...STORIES.filter((s) => s.illustration).map((s) => `items/${s.illustration}.webp`),
     ...STORIES.filter((s) => s.photo).map((s) => `photos/${s.photo}`),
@@ -383,7 +384,7 @@ export default function App() {
           <button className="btn btn-peach" onClick={() => goTo('pantry')}>AI wrong collection</button>
         </div>
         <h1 className="title">
-          The superstiti<span className="o1">o</span>n c<span className="o2">o</span>llecti<span className="o3">o</span>n
+          <img src="logo.svg" alt="The Superstition Collection" />
         </h1>
         <button className="about-tab" onClick={() => setModal('share')}>Share a superstition</button>
       </header>
