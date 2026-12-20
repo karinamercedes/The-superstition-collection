@@ -5,7 +5,7 @@ import Frame from './Frame';
 const MAX_SECONDS = 60; // a story card holds about a minute of speech
 const MAX_CHARS = 500;
 const MAX_IMAGE_TRIES = 2;
-// Step numbers shown in the panel, as in Michi's design
+// How far along each step is, for the progress bar at the bottom of the panel
 const STEP_NO = {
   tell: 1, transcribing: 1, check: 2, thinking: 3, review: 4, 'story-feedback': 4,
   drawing: 5, image: 6, 'image-feedback': 6, consent: 7, 'no-fit': 7, name: 7, recap: 8, end: 8,
@@ -173,7 +173,8 @@ export default function Share({ onClose, onAdd }) {
 
   const finish = () => {
     const photo = images[images.length - 1];
-    const ic = right ? icons[icons.length - 1] : null;
+    // a wrong image keeps its illustration too: it stands on the pantry shelf
+    const ic = icons[icons.length - 1] || null;
     setIcon(ic);
     const record = {
       id: `shared-${Date.now()}`,
@@ -218,7 +219,6 @@ export default function Share({ onClose, onAdd }) {
         <Frame seed={3} className="over" />
 
         <div className="share-body">
-        {stepNo && <p className="share-step-no">Step {String(stepNo).padStart(2, '0')} of {String(TOTAL_STEPS).padStart(2, '0')}</p>}
         <div className="share-step" key={step}>
           {step === 'intro' && (
             <>
@@ -414,7 +414,7 @@ export default function Share({ onClose, onAdd }) {
                   <p className="recap-story">{u.transcript}</p>
                 </div>
                 <div className="recap-cell recap-icon-cell recap-mid">
-                  {icon ? <img className="recap-icon" src={icon.url} alt="" /> : <p className="recap-ai">No illustration: this one goes to the AI wrong collection.</p>}
+                  {icon ? <img className="recap-icon" src={icon.url} alt="" /> : <p className="recap-ai">No illustration this time.</p>}
                 </div>
                 <div className="recap-cell recap-mid">
                   <p className="recap-label">What I understood</p>
@@ -444,6 +444,11 @@ export default function Share({ onClose, onAdd }) {
         </div>
 
         {error && <p className="share-error">{error}</p>}
+        {stepNo && (
+          <div className="share-progress" role="progressbar" aria-label="How far you are in sharing your story" aria-valuemin={0} aria-valuemax={TOTAL_STEPS} aria-valuenow={stepNo}>
+            <span style={{ width: `${(stepNo / TOTAL_STEPS) * 100}%` }} />
+          </div>
+        )}
         </div>
       </div>
     </div>

@@ -48,6 +48,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn-peach { --btn-fill: var(--peach); }
 .about-tab { transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .about-tab:hover { color: #fff; transform: translateY(-5px); }
+.about-tab > span { position: relative; }
 .btn { transition: transform 180ms ease, box-shadow 180ms ease; }
 .btn { transition: transform 180ms ease, background 180ms ease, color 180ms ease; }
 .btn:hover { transform: translateY(-3px); --btn-fill: var(--paper); color: var(--ink); }
@@ -61,9 +62,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .about-tab {
   justify-self: start;
-  background: var(--orange);
-  border: 2px solid var(--ink);
-  padding: 6px 12px;
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 7px 14px;
   font-size: 18px;
   text-transform: uppercase;
   line-height: 1.1;
@@ -329,7 +331,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .share-close { background: none; border: 0; padding: 6px; display: grid; place-items: center; color: var(--ink); position: relative; z-index: 4; }
 .share-close:hover { color: #fff; }
 .share-body { position: relative; z-index: 1; overflow: auto; padding: 22px 32px 30px; }
-.share-step-no { margin: 0 0 6px; font-size: 18px; font-weight: 400; color: var(--peach); }
+.share-progress { margin: 26px 0 0; height: 3px; background: #e9e2d8; }
+.share-progress span { display: block; height: 100%; background: var(--orange); transition: width 400ms ease; }
 .loading-box { position: relative; margin: 18px auto 10px; width: min(420px, 100%); min-height: 170px; display: grid; place-items: center; }
 .loading-box p { position: relative; margin: 0; padding: 0 20px; text-align: center; font-size: 19px; color: var(--orange); animation: soft-fade 1.6s ease-in-out infinite; }
 @keyframes soft-fade { 50% { opacity: 0.45; } }
@@ -436,6 +439,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .share-step, .rec-btn.on, .loading-box p { animation: none; }
+  .share-progress span { transition: none; }
 }
 @media (max-width: 760px) {
   .share-body { padding: 18px 20px 26px; }
@@ -485,4 +489,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The share journey is set light throughout, to match the thin drawn lines */
 .share, .share p, .share blockquote, .share-btn, .share-link, .share-input, .type textarea, .demo-note { font-weight: 300; }
 .share .recap-label { font-weight: 400; }
-.share .share-step-no, .share .loading-box p { font-weight: 400; }
+.share .loading-box p { font-weight: 400; }

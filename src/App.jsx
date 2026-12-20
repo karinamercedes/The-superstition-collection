@@ -105,7 +105,8 @@ function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight }) {
     const h = SIZES[story.id] ? Math.min(SIZES[story.id], SPOT_MAX[spot.id] ?? Infinity) : spot.h;
     const style = { left: spot.x, top: spot.y - h, height: h };
     const label = `${story.title}${here.length > 1 ? ` (${here.length} stories)` : ''}`;
-    if (spot.archive === 'pantry' || (!story.illustration && !story.iconUrl)) {
+    // the pantry shows the AI's illustration of its wrong image; the photo is revealed in the card
+    if (!story.illustration && !story.iconUrl) {
       return (
         <SpotButton key={spot.id + story.id} className={`spot pantry-photo${story.id === highlight ? ' just-added' : ''}`} style={style}
           onClick={(e) => onOpen(story, e, spot.id)} aria-label={label}>
@@ -125,9 +126,9 @@ function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight }) {
 function StoryCard({ story, pos, lit, onClose }) {
   const [showTranslation, setShowTranslation] = useState(false);
   useEffect(() => setShowTranslation(false), [story]);
-  const isPantry = Boolean(story.feedback);
+  const isPantry = Boolean(story.feedback) || story.right === false;
   const img = photoSrc(story) || iconSrc(story);
-  const asPhoto = isPantry || (!story.illustration && !story.iconUrl);
+  const asPhoto = !story.illustration && !story.iconUrl;
   return (
     <div className="card-wrap centred" onClick={onClose}>
       {lit && (
@@ -135,15 +136,15 @@ function StoryCard({ story, pos, lit, onClose }) {
       )}
       <div className={`card${isPantry ? ' card-pantry' : ''}`} style={pos} onClick={(e) => e.stopPropagation()}>
         <button className="card-close" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3L19 19M19 3L3 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
-        <div className={`card-img${story.photo ? '' : ' illus'}`}><img src={img} alt="" /></div>
+        <div className={`card-img${photoSrc(story) ? '' : ' illus'}`}><img src={img} alt="" /></div>
         <div className="card-body">
           <h2>{story.title}</h2>
           {story.language && <p className="card-meta">{story.titleOriginal ? `${story.titleOriginal} · ` : ''}{story.language}</p>}
           {story.pending && <p className="card-text">This object's story is still to be added.</p>}
           {isPantry && (
             <>
-              <p className="card-label">What the AI got wrong</p>
-              <p className="card-text">{story.feedback}</p>
+              {story.feedback && <p className="card-label">What the AI got wrong</p>}
+              {story.feedback && <p className="card-text">{story.feedback}</p>}
               <p className="card-note">Kept in the pantry with the visitor's consent.</p>
             </>
           )}
@@ -387,7 +388,7 @@ export default function App() {
         <h1 className="title">
           <img src="logo.svg" alt="The Superstition Collection" />
         </h1>
-        <button className="about-tab" onClick={() => setModal('share')}>Share a superstition</button>
+        <button className="about-tab" onClick={() => setModal('share')}><Frame seed={37} fill="var(--orange)" width={1.75} /><span>Share a superstition</span></button>
       </header>
 
       <main
