@@ -154,17 +154,19 @@ export async function downloadPdf(record) {
       </div>
       <div class="pdf-row">
         <div class="pdf-cell pdf-icon">
-          ${record.icon ? `<img src="${record.icon}" alt="" />` : record.fits === false ? '' : '<p class="pdf-small">No illustration: this object went to the AI wrong collection.</p>'}
+          ${record.icon ? `<img src="${record.icon}" alt="" />` : record.fits === false || record.misunderstood ? '' : '<p class="pdf-small">No illustration: this object went to the AI wrong collection.</p>'}
           ${images.length > 1 ? `<div class="pdf-tries">${images.map((src) => `<img src="${src}" alt="" />`).join('')}</div><p class="pdf-small">Every image the AI made</p>` : ''}
         </div>
         <div class="pdf-cell">
-          <p class="pdf-label">What the AI understood</p>
+          <p class="pdf-label">${record.misunderstood ? 'What the AI understood on its last try' : 'What the AI understood'}</p>
           <p class="pdf-small">${esc(u.explanation || `${u.object}, ${kindText(u.kind)} that belongs in the ${u.room}.`)}</p>
           ${u.detail ? `<p class="pdf-small">The detail that matters: ${esc(u.detail)}</p>` : ''}
           ${record.storyFeedback?.length ? `<p class="pdf-label">What the AI misunderstood before</p><ul>${list(record.storyFeedback)}</ul>` : ''}
           ${record.imageFeedback?.length ? `<p class="pdf-label">What was wrong in the images</p><ul>${list(record.imageFeedback)}</ul>` : ''}
           <p class="pdf-label">Result</p>
-          <p class="pdf-small">${record.fits === false
+          <p class="pdf-small">${record.misunderstood
+            ? 'The AI misunderstood the story twice, so it stopped there. No image was made and nothing was added to the collection.'
+            : record.fits === false
             ? "This superstition can't be represented in the house, so it was not added to the collection."
             : `${record.right ? 'The AI got it right: the object joined the house.' : 'The AI got it wrong.'} ${record.consent ? 'Added to the collection with consent.' : 'Not added to the collection.'}`}</p>
           <p class="pdf-by">${esc(new Date().toLocaleString())}</p>

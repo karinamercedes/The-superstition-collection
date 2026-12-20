@@ -5,10 +5,11 @@ import Frame from './Frame';
 const MAX_SECONDS = 60; // a story card holds about a minute of speech
 const MAX_CHARS = 500;
 const MAX_IMAGE_TRIES = 2;
+const MAX_STORY_TRIES = 2; // the AI reads a story twice at most, then stops guessing
 // How far along each step is, for the progress bar at the bottom of the panel
 const STEP_NO = {
   tell: 1, transcribing: 1, check: 2, thinking: 3, review: 4, 'story-feedback': 4,
-  drawing: 5, image: 6, 'image-feedback': 6, consent: 7, 'no-fit': 7, name: 7, recap: 8, end: 8,
+  drawing: 5, image: 6, 'image-feedback': 6, consent: 7, 'no-fit': 7, name: 7, recap: 8, end: 8, misunderstood: 8,
 };
 const TOTAL_STEPS = 8;
 
@@ -196,7 +197,7 @@ export default function Share({ onClose, onAdd }) {
   };
 
   const pdf = () => downloadPdf({
-    understanding: u, storyFeedback, imageFeedback, right, consent: Boolean(added), name: name.trim(), fits: u?.fits !== false,
+    understanding: u, storyFeedback: step === 'misunderstood' ? storyFeedback.slice(0, -1) : storyFeedback, imageFeedback, misunderstood: step === 'misunderstood', right, consent: Boolean(added), name: name.trim(), fits: u?.fits !== false,
     images: images.map((i) => i.url), icon: icon?.url,
   });
 
@@ -275,7 +276,7 @@ export default function Share({ onClose, onAdd }) {
 
           {step === 'review' && u && (
             <>
-              <p className="share-kicker">Here's what I understood</p>
+              <p className="share-kicker">{storyFeedback.length ? `Try ${storyFeedback.length + 1} of ${MAX_STORY_TRIES}: here's what I understood` : "Here's what I understood"}</p>
               <h2 className="share-heading">{u.titleEn}</h2>
               {u.titleOriginal && <p className="share-sub">{u.titleOriginal}</p>}
               <p className="share-meta">Language I heard: {u.language}</p>
@@ -283,7 +284,15 @@ export default function Share({ onClose, onAdd }) {
               <p className="share-question">Did I get your story right?</p>
               <div className="share-actions">
                 <button className="share-btn" onClick={() => { go('drawing'); runImage([]); }}>Yes, that's right</button>
-                <button className="share-btn outline" onClick={() => go('story-feedback')}>No, not quite</button>
+                <button
+                  className="share-btn outline"
+                  onClick={() => {
+                    if (storyFeedback.length + 1 < MAX_STORY_TRIES) { go('story-feedback'); return; }
+                    // last try: keep this misreading too, and stop here
+                    setStoryFeedback((l) => [...l, u.titleEn]);
+                    go('misunderstood');
+                  }}
+                >No, not quite</button>
               </div>
             </>
           )}
@@ -293,7 +302,7 @@ export default function Share({ onClose, onAdd }) {
               <h2 className="share-heading">Sorry, I misunderstood your story</h2>
               <p className="share-intro">
                 Please tell it to me again from the beginning, as if I'd never heard it. I'll listen with fresh ears.
-                What I got wrong the first time stays in the record of my mistakes.
+                This is my last try. What I got wrong the first time stays in the record of my mistakes.
               </p>
               <Teller
                 placeholder="Write your superstition again, in any language…"
@@ -381,6 +390,21 @@ export default function Share({ onClose, onAdd }) {
                   ? "It never holds people: not a mother, an uncle or a grandma, only the objects that carry their stories."
                   : u.object ? `${u.object[0].toUpperCase()}${u.object.slice(1)} doesn't fit inside it, and it never holds people.` : "This doesn't fit inside it, and it never holds people."}
                 {' '}I'm still glad I heard it, and you can keep it as a PDF.
+              </p>
+              <div className="share-actions">
+                <button className="share-btn" onClick={pdf}>Download PDF</button>
+                <button className="share-btn outline" onClick={() => onClose()}>Back to the house</button>
+              </div>
+            </>
+          )}
+
+          {step === 'misunderstood' && (
+            <>
+              <h2 className="share-heading">I'm sorry, I still didn't understand your story</h2>
+              <p className="share-intro">
+                Thank you for telling it to me twice. I'll stop here instead of guessing a third time, so I don't
+                put words in your mouth. Nothing was added to the house, but you can keep your story and both of my
+                misreadings as a PDF.
               </p>
               <div className="share-actions">
                 <button className="share-btn" onClick={pdf}>Download PDF</button>

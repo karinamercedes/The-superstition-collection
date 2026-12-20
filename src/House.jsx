@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import rough from 'roughjs';
+import { CupboardBack, CupboardFront } from './Cupboard';
 import {
   WORLD_W, WORLD_H, CEILING, SKIRTING, DIVIDERS, ROOMS, ITEMS,
 } from './data';
@@ -46,7 +47,7 @@ export function Item({ item }) {
   );
 }
 
-export default function House({ spotsLayer }) {
+export default function House({ spotsLayer, pantryOpen, onDoors }) {
   return (
     <div className="house" style={{ width: WORLD_W, height: WORLD_H }}>
       <Structure />
@@ -56,7 +57,9 @@ export default function House({ spotsLayer }) {
         </div>
       ))}
       {ITEMS.map((it) => <Item key={it.id} item={it} />)}
+      <CupboardBack />
       {spotsLayer}
+      <CupboardFront open={pantryOpen} onDoors={onDoors} />
     </div>
   );
 }

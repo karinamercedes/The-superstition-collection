@@ -193,17 +193,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .about-link {
   position: absolute;
   right: 24px;
-  bottom: 10px;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 3px 6px 4px 5px;
-  padding: 0 12px;
-  font-family: 'Amatic SC', cursive;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.3;
+  bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  transition: transform 180ms ease;
 }
-.about-link:hover { color: var(--orange); }
+.about-link img { display: block; height: 40px; width: auto; }
+.about-link:hover { transform: translateY(-3px) rotate(-1deg); }
+.about-link:focus-visible { outline: 2px dashed var(--orange); outline-offset: 3px; }
 
 /* Story card, after Michi's design */
 .card-wrap { position: fixed; inset: 0; z-index: 10; background: rgba(14, 17, 22, 0.8); animation: dim 200ms ease; }
@@ -298,7 +297,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .arrow { display: none; }
   .room-dot { padding: 3px 8px; font-size: 15px; }
   .nav-break { flex-basis: 100%; height: 0; }
-  .about-link { position: static; font-size: 22px; margin: 4px 0 0 auto; }
+  .about-link { position: static; margin: 4px 0 0 auto; }
+  .about-link img { height: 34px; }
   .rooms { padding-left: 14px; padding-right: 14px; }
 }
 .nav-break { display: none; }
@@ -490,3 +490,63 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .share, .share p, .share blockquote, .share-btn, .share-link, .share-input, .type textarea, .demo-note { font-weight: 300; }
 .share .recap-label { font-weight: 400; }
 .share .loading-box p { font-weight: 400; }
+
+/* The pantry: a kitchen cupboard with two glass doors (the AI wrong collection) */
+.cupboard { position: absolute; overflow: visible; pointer-events: none; }
+.cupboard-front { position: absolute; pointer-events: none; }
+.door {
+  position: absolute;
+  top: 34px;
+  width: 176px;
+  height: 354px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 650ms cubic-bezier(.3, .7, .2, 1);
+}
+.door svg { display: block; }
+.door-l { left: 14px; transform-origin: left center; }
+.door-r { left: 190px; transform-origin: right center; }
+.door-l:hover { transform: perspective(900px) rotateY(-10deg); }
+.door-r:hover { transform: perspective(900px) rotateY(10deg); }
+.door-l.open, .door-l.open:hover { transform: perspective(900px) rotateY(-112deg); }
+.door-r.open, .door-r.open:hover { transform: perspective(900px) rotateY(112deg); }
+.door:focus-visible { outline: 2px dashed var(--orange); outline-offset: 4px; }
+.cupboard-label {
+  position: absolute;
+  left: 118px;
+  top: 1px;
+  transform: rotate(-2deg);
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  padding: 2px 12px 1px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.open-me {
+  position: absolute;
+  width: 180px;
+  margin: 0;
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  padding: 9px 13px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  rotate: 2deg;
+  pointer-events: none;
+  animation: note-float 3s ease-in-out infinite;
+}
+@keyframes note-float { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
+.spot:disabled { cursor: default; }
+.spot:disabled:hover img { transform: none; }
+.pantry-photo:disabled:hover img { transform: rotate(-2deg); }
+/* a picked object from the pantry stays bright on a dark orange overlay */
+.card-wrap.pantry-wrap { background: rgba(206, 78, 16, 0.85); }
+.pantry-wrap .lit { filter: none; }
+@media (prefers-reduced-motion: reduce) { .open-me { animation: none; } .door { transition: none; } }

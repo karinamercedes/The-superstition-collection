@@ -10,6 +10,7 @@ const mod = (n, m) => ((n % m) + m) % m;
 const ALL_IMAGES = [
   ...new Set([
     'logo.svg',
+    'about-this-project.svg',
     ...ITEMS.map((i) => `items/${i.src}.webp`),
     ...STORIES.filter((s) => s.illustration).map((s) => `items/${s.illustration}.webp`),
     ...STORIES.filter((s) => s.photo).map((s) => `photos/${s.photo}`),
@@ -93,7 +94,7 @@ function SpotButton({ className, ...rest }) {
   return <button className={`${className}${fresh ? ' arrive' : ''}`} {...rest} />;
 }
 
-function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight }) {
+function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight, pantryOpen }) {
   const bySpot = placeStories(placed, stories, pantryView);
   const slow = Math.floor(tick / 2);
   const visitorSpots = stories.filter((s) => s.place).map((s) => ({ id: s.spot, room: s.room, x: s.x, y: s.y, h: 46, archive: 'house' }));
@@ -105,17 +106,20 @@ function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight }) {
     const h = SIZES[story.id] ? Math.min(SIZES[story.id], SPOT_MAX[spot.id] ?? Infinity) : spot.h;
     const style = { left: spot.x, top: spot.y - h, height: h };
     const label = `${story.title}${here.length > 1 ? ` (${here.length} stories)` : ''}`;
+    // behind closed doors, the pantry can be seen through the glass but not picked
+    const shut = spot.archive === 'pantry' && !pantryOpen;
+    const pantryProps = spot.archive === 'pantry' ? { disabled: shut, tabIndex: shut ? -1 : 0 } : {};
     // the pantry shows the AI's illustration of its wrong image; the photo is revealed in the card
     if (!story.illustration && !story.iconUrl) {
       return (
-        <SpotButton key={spot.id + story.id} className={`spot pantry-photo${story.id === highlight ? ' just-added' : ''}`} style={style}
+        <SpotButton key={spot.id + story.id} className={`spot pantry-photo${story.id === highlight ? ' just-added' : ''}`} style={style} {...pantryProps}
           onClick={(e) => onOpen(story, e, spot.id)} aria-label={label}>
           <img src={photoSrc(story)} alt="" draggable="false" />
         </SpotButton>
       );
     }
     return (
-      <SpotButton key={spot.id + story.id} className={`spot${story.id === highlight ? ' just-added' : ''}`} style={style}
+      <SpotButton key={spot.id + story.id} className={`spot${story.id === highlight ? ' just-added' : ''}`} style={style} {...pantryProps}
         onClick={(e) => onOpen(story, e, spot.id)} aria-label={label}>
         <img src={iconSrc(story)} alt="" draggable="false" />
       </SpotButton>
@@ -130,7 +134,7 @@ function StoryCard({ story, pos, lit, onClose }) {
   const img = photoSrc(story) || iconSrc(story);
   const asPhoto = !story.illustration && !story.iconUrl;
   return (
-    <div className="card-wrap centred" onClick={onClose}>
+    <div className={`card-wrap centred${isPantry ? ' pantry-wrap' : ''}`} onClick={onClose}>
       {lit && (
         <img className={`lit${asPhoto ? ' lit-photo' : ''}`} src={asPhoto ? img : iconSrc(story)} alt="" style={lit} />
       )}
@@ -189,6 +193,7 @@ export default function App() {
   const [open, setOpen] = useState(null);
   const [shared, setShared] = useState([]); // stories added during this session
   const [highlight, setHighlight] = useState(null);
+  const [pantryOpen, setPantryOpen] = useState(false); // the cupboard's glass doors
   const stories = useMemo(() => [...STORIES, ...shared], [shared]);
   const addShared = (r) => {
     let spot;
@@ -374,9 +379,13 @@ export default function App() {
 
   const placed = kitchenPlaced(positions, taken);
   const spots = useMemo(() => (
-    <Spots placed={placed} stories={stories} pantryView={pantryView} tick={tick} open={open} highlight={highlight} onOpen={(s, e, spot) => openStory(s, e, spot)} />
+    <Spots placed={placed} stories={stories} pantryView={pantryView} tick={tick} open={open} highlight={highlight} pantryOpen={pantryOpen} onOpen={(s, e, spot) => openStory(s, e, spot)} />
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [tick, viewW, positions, open, stories, highlight]);
+  ), [tick, viewW, positions, open, stories, highlight, pantryOpen]);
+  const toggleDoors = () => {
+    if (drag.current && drag.current.moved > 6) return;
+    setPantryOpen((v) => !v);
+  };
 
   return (
     <div className={`app${modal === 'about' ? ' about-open' : ''}`}>
@@ -401,9 +410,9 @@ export default function App() {
       >
  {!ready && <p className="loading">Opening the house…</p>}
         {size && <div className={`world${ready ? ' ready' : ''}${settled ? ' settled' : ''}`} style={{ transform: `scale(${scale}) translateX(${-o}px)` }}>
-          <House spotsLayer={spots} />
+          <House spotsLayer={spots} pantryOpen={pantryOpen} onDoors={toggleDoors} />
           <div style={{ position: 'absolute', left: WORLD_W, top: 0 }}>
-            <House spotsLayer={spots} />
+            <House spotsLayer={spots} pantryOpen={pantryOpen} onDoors={toggleDoors} />
           </div>
         </div>}
       </main>
@@ -422,7 +431,7 @@ export default function App() {
         </div>
         </div>
         <span className="nav-break" />
-        <button className="about-link" onClick={() => setModal('about')}>Ab<span className="o1">o</span>ut this pr<span className="o2">o</span>ject</button>
+        <button className="about-link" onClick={() => setModal('about')}><img src="about-this-project.svg" alt="About this project" /></button>
       </nav>
 
       {open && <StoryCard story={open.story} pos={open.pos} lit={open.lit} onClose={() => setOpen(null)} />}
@@ -437,7 +446,7 @@ export default function App() {
       {modal === 'share' && (
         <Share
           onAdd={addShared}
-          onClose={(added) => { setModal(null); if (added) { goTo(added.room); setHighlight(added.id); setTimeout(() => setHighlight(null), 6000); } }}
+          onClose={(added) => { setModal(null); if (added) { goTo(added.room); if (added.room === 'pantry') setPantryOpen(true); setHighlight(added.id); setTimeout(() => setHighlight(null), 6000); } }}
         />
       )}
     </div>

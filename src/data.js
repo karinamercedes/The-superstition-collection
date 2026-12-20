@@ -22,13 +22,15 @@ export const ROOMS = [
 // A single line between rooms (0 and 4300 are the same place on the loop).
 export const DIVIDERS = [0, 1000, 1600, 2650, 3300, 4300];
 
-// Pantry shelving: generated illustration, 4 columns × 3 shelves.
-// Column centres and shelf surfaces measured from pantry_shelving.webp.
+// The pantry: a kitchen cupboard with two glass doors, 4 columns × 3 shelves.
+// Drawn in code (Cupboard.jsx). Same size as the glass-door mock-up.
 export const PANTRY = {
-  x: 3800,
-  width: 720,
-  columns: [3550, 3720, 3879, 4048],
-  shelves: [250, 352, 454],
+  left: 3610,
+  top: 96,
+  width: 380,
+  height: 409,
+  columns: [3668, 3756, 3844, 3932], // centre of each column
+  shelves: [240, 358, 476], // where objects stand on each shelf
 };
 
 const hang = (h) => TOP + h; // bottom of an item hanging from the ceiling band
@@ -74,7 +76,6 @@ export const ITEMS = [
   { id: 'bathroom-sink-1', src: 'bathroom_sink', room: 'bathroom', x: 2902, y: 418, h: 150 },
   { id: 'pantry-frame-1', src: 'kitchen_frame', room: 'pantry', x: 3372, y: 262, h: 90 },
   { id: 'pantry-plant-1', src: 'entrance_plant', room: 'pantry', x: 4228, y: 510, h: 125 },
-  { id: 'pantry-shelving-1', src: 'pantry_shelving', room: 'pantry', x: PANTRY.x, y: FLOOR, h: 372 },
   { id: 'bathroom-bathtub-1', src: 'bathroom_bathtub', room: 'bathroom', x: 3140, y: FLOOR, h: 343 },
 ];
 
@@ -84,7 +85,7 @@ const shelfSpot = (section, shelf) => ({
   section: section + 1,
   x: PANTRY.columns[section],
   y: PANTRY.shelves[shelf],
-  h: 67,
+  h: 62,
   archive: 'pantry',
 });
 
