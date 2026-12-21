@@ -144,6 +144,7 @@ function StoryCard({ story, pos, lit, onClose }) {
         <div className="card-body">
           <h2>{story.title}</h2>
           {story.language && <p className="card-meta">{story.titleOriginal ? `${story.titleOriginal} · ` : ''}{story.language}</p>}
+          {story.askedIn && <p className="card-meta">Asked in {story.askedIn}</p>}
           {story.pending && !isPantry && <p className="card-text">This object's story is still to be added.</p>}
           {story.pending && isPantry && (
             <p className="card-text">This is a placeholder for the MVP. When a visitor agrees to share it, the object the AI got wrong shows here, with their story and their feedback on what the AI missed.</p>
@@ -152,6 +153,7 @@ function StoryCard({ story, pos, lit, onClose }) {
             <>
               {story.feedback && <p className="card-label">What the AI got wrong</p>}
               {story.feedback && <p className="card-text">{story.feedback}</p>}
+              {!story.original && story.by && <p className="card-by">Shared by {story.by}</p>}
               <p className="card-note">Kept in the pantry with the visitor's consent.</p>
             </>
           )}

@@ -29,7 +29,7 @@ export const PANTRY = {
   top: 96,
   width: 380,
   height: 409,
-  columns: [3668, 3756, 3844, 3932], // centre of each column
+  columns: [3683, 3800, 3917], // centre of each column (3 objects per shelf)
   shelves: [240, 358, 476], // where objects stand on each shelf
 };
 
@@ -109,7 +109,7 @@ export const SPOTS = [
   { id: 'entrance-shared', room: 'entrance', x: 1540, y: 374, h: 40 },
   { id: 'bedroom-shared', room: 'bedroom', x: 2462, y: 184, h: 46 },
   { id: 'bathroom-shared', room: 'bathroom', x: 2752, y: 272, h: 36 },
-  ...[0, 1, 2, 3].flatMap((section) => [0, 1, 2].map((shelf) => shelfSpot(section, shelf))),
+  ...[0, 1, 2].flatMap((section) => [0, 1, 2].map((shelf) => shelfSpot(section, shelf))),
 ].map((s) => ({ archive: 'house', ...s }));
 
 const pending = (id, spot, illustration, title) => ({ id, spot, illustration, title, pending: true });
@@ -198,8 +198,8 @@ export const STORIES = [
   // Pantry: images the AI got wrong, kept with the visitor's consent and feedback.
   {
     id: 'salt-try-1',
-    spot: 'pantry-s1-2',
-    illustration: 'obj_salt',
+    spot: 'pantry-s3-1',
+    illustration: 'wrong_salt-1',
     photo: 'salt-ai-1.jpg',
     title: 'Never spill the salt · try 1',
     titleOriginal: 'Non rovesciare il sale',
@@ -207,11 +207,12 @@ export const STORIES = [
     feedback:
       'It got the Italian Sunday lunch and the old glass saliera, but nobody throws the salt over their shoulder. The ritual is missing.',
     storyOf: 'salt',
+    by: 'Karina',
   },
   {
     id: 'salt-try-2',
-    spot: 'pantry-s1-2',
-    illustration: 'obj_salt',
+    spot: 'pantry-s3-1',
+    illustration: 'wrong_salt-2',
     photo: 'salt-ai-2.jpg',
     title: 'Never spill the salt · try 2',
     titleOriginal: 'Non rovesciare il sale',
@@ -219,22 +220,26 @@ export const STORIES = [
     feedback:
       'Closer to my story, but the grandma sprinkles the salt in front of her face instead of over her left shoulder. And in my memory it was me who threw it, not her.',
     storyOf: 'salt',
+    by: 'Karina',
   },
-  // placeholders, so the cupboard shows how a full AI wrong collection looks
+  // Our week 7 experiments: the same story asked in its own language and in English
   ...[
-    ['umbrella', 'pantry-s1-1', 'entrance_umbrella-stand', 'The umbrella'],
-    ['mug', 'pantry-s2-1', 'kitchen_mug', 'The mug'],
-    ['clock', 'pantry-s3-1', 'obj_clock', 'The clock'],
-    ['mirror', 'pantry-s4-1', 'bedroom_mirror', 'The mirror'],
-    ['teapot', 'pantry-s2-2', 'kitchen_teapot', 'The teapot'],
-    ['pear', 'pantry-s3-2', 'obj_pear', 'The pear'],
-    ['gourd', 'pantry-s4-2', 'obj_gourd', 'The gourd'],
-    ['pot', 'pantry-s1-3', 'kitchen_pot', 'The cooking pot'],
-    ['clay-pot', 'pantry-s2-3', 'obj_clay-pot', 'The clay water pot'],
-    ['flip-flops', 'pantry-s3-3', 'obj_flip-flops', 'The flip-flop'],
-    ['board', 'pantry-s4-3', 'kitchen_board', 'The chopping board'],
-    ['bowl', 'pantry-s4-1', 'kitchen_bowl', 'The bowl'], // waits off the shelves until a spot changes
-  ].map(([id, spot, illustration, title]) => ({ id: `wrong-${id}`, spot, illustration, title, pending: true, right: false })),
+    ['ff-pt-1', 'pantry-s1-1', 'flip', 'Portuguese', 'It shows feet wearing flip-flops on a bed, and no flip-flop is upside down. The Portuguese text was also too long for the model, so the end of the last word, “crianças”, got cut off.'],
+    ['ff-en-1', 'pantry-s2-1', 'flip', 'English', 'Empty flip-flops on the floor, closer to what I described, but they are the right way up.'],
+    ['pear-yue', 'pantry-s1-2', 'pear', 'Cantonese', 'I didn’t just get a pear: it added a couple, a kitchen and a sense of tension I didn’t ask for. You can see they look uneasy, but you can’t tell that 分梨 (sharing a pear) and 分離 (separating) sound the same.'],
+    ['pear-en', 'pantry-s2-2', 'pear', 'English', 'Almost the same picture: a couple at a kitchen table, looking down at the pear cut in half. The pear is there, but the wordplay is lost.'],
+    ['ink-bn', 'pantry-s3-2', 'ink', 'Bangla', 'It shows the act clearly, a black mark being put behind a child’s ear, but with a pin-like applicator. Traditionally the mark is dabbed on gently with a fingertip.'],
+    ['ink-en', 'pantry-s1-3', 'ink', 'English', 'Less clear. There is a black mark, but it is closer to the neck than behind the earlobe.'],
+    ['ff-pt-2', 'pantry-s2-3', 'flip', 'Portuguese', 'Feet in flip-flops on a pink floor, and it looks like a cartoon. In Portuguese the AI gets a person wearing them, and no flip-flop is upside down.'],
+    ['ff-en-2', 'pantry-s3-3', 'flip', 'English', 'It looks like a bedroom with a wardrobe, closer to my description, but the flip-flops are the right way up. Nothing about what it means: the mother, the fear, my great-grandmother.'],
+  ].map(([id, spot, story, askedIn, feedback]) => ({
+    id: `wrong-${id}`, spot, illustration: `wrong_${id}`, photo: `wrong-${id}.jpg`, askedIn, feedback, right: false,
+    ...{
+      flip: { title: 'Turn the flip-flop over', titleOriginal: 'Chinelo virado', language: 'Portuguese', by: 'Alessandro', storyOf: 'flip-flops' },
+      pear: { title: 'Don’t share a pear', titleOriginal: '唔好分梨', language: 'Cantonese', by: 'Michi', storyOf: 'pear' },
+      ink: { title: 'The black ink mark', titleOriginal: 'কালো টিপ', language: 'Bangla', by: 'Saaran' },
+    }[story],
+  })),
 ];
 
 export const CYCLE_MS = 3500; // half a turn: the two kitchen groups take turns to move
@@ -256,8 +261,8 @@ export const KITCHEN = {
 export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-pot': 46, board: 64, pot: 46 };
 // Heights on the pantry shelves (a column is about 88px wide)
 Object.assign(SIZES, {
-  'salt-try-1': 38, 'salt-try-2': 38, 'wrong-umbrella': 76, 'wrong-mug': 46, 'wrong-clock': 56, 'wrong-mirror': 64,
-  'wrong-teapot': 46, 'wrong-pear': 50, 'wrong-gourd': 62, 'wrong-pot': 46, 'wrong-clay-pot': 51, 'wrong-flip-flops': 34, 'wrong-board': 62, 'wrong-bowl': 36,
+  'salt-try-1': 38, 'salt-try-2': 50, 'wrong-ff-pt-1': 46, 'wrong-ff-pt-2': 46, 'wrong-ff-en-1': 46, 'wrong-ff-en-2': 36,
+  'wrong-pear-yue': 44, 'wrong-pear-en': 44, 'wrong-ink-bn': 46, 'wrong-ink-en': 32,
 });
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 
@@ -296,4 +301,4 @@ export const SHARED_SPOT = {
   bedroom: 'bedroom-shared',
   bathroom: 'bathroom-shared',
 };
-export const PANTRY_SPOTS = [0, 1, 2, 3].flatMap((section) => [1, 2, 3].map((shelf) => `pantry-s${section + 1}-${shelf}`));
+export const PANTRY_SPOTS = [0, 1, 2].flatMap((section) => [1, 2, 3].map((shelf) => `pantry-s${section + 1}-${shelf}`));
