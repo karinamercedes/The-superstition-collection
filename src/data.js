@@ -72,9 +72,8 @@ export const ITEMS = [
   { id: 'bathroom-light-1', src: 'bathroom_light', room: 'bathroom', x: 2975, y: CEILING + 10, h: 42 },
   { id: 'bathroom-shelf-1', src: 'shared_shelf', room: 'bathroom', x: 2752, y: 300, h: 30 },
   { id: 'bathroom-toilet-1', src: 'bathroom_toilet', room: 'bathroom', x: 2752, y: FLOOR, h: 165 },
-  { id: 'bathroom-mirror-1', src: 'bathroom_mirror', room: 'bathroom', x: 2902, y: 250, h: 88 },
   { id: 'bathroom-sink-1', src: 'bathroom_sink', room: 'bathroom', x: 2902, y: 418, h: 150 },
-  { id: 'pantry-frame-1', src: 'kitchen_frame', room: 'pantry', x: 3372, y: 262, h: 90 },
+  { id: 'pantry-frame-1', src: 'kitchen_frame', room: 'pantry', x: 3455, y: 262, h: 90 },
   { id: 'pantry-plant-1', src: 'entrance_plant', room: 'pantry', x: 4228, y: 510, h: 125 },
   { id: 'bathroom-bathtub-1', src: 'bathroom_bathtub', room: 'bathroom', x: 3140, y: FLOOR, h: 343 },
 ];
@@ -101,14 +100,15 @@ export const SPOTS = [
   { id: 'kitchen-table-right', room: 'kitchen', x: 812, y: 389, h: 45 },
   { id: 'entrance-umbrella', room: 'entrance', x: 1148, y: 490, h: 116 },
   { id: 'entrance-wall-mirror', room: 'entrance', x: 1492, y: 300, h: 125 },
-  { id: 'bedroom-floor', room: 'bedroom', x: 1835, y: 545, h: 36 },
-  { id: 'bedroom-bed-foot', room: 'bedroom', x: 1982, y: 522, h: 67 },
+  { id: 'bedroom-floor', room: 'bedroom', x: 1992, y: 547, h: 36 }, // to the right of the bedside table
+  { id: 'bedroom-bedpost', room: 'bedroom', x: 1827, y: 523, h: 67 }, // hangs from the foot of the bed by its string
   { id: 'bedroom-drawers-top', room: 'bedroom', x: 2210, y: 359, h: 49 },
   // free spots for objects visitors add during the session
   { id: 'kitchen-shared', room: 'kitchen', x: 607, y: 168, h: 40 },
   { id: 'entrance-shared', room: 'entrance', x: 1540, y: 374, h: 40 },
   { id: 'bedroom-shared', room: 'bedroom', x: 2462, y: 184, h: 46 },
   { id: 'bathroom-shared', room: 'bathroom', x: 2752, y: 272, h: 36 },
+  { id: 'bathroom-mirror', room: 'bathroom', x: 2902, y: 250, h: 88 }, // the broken mirror above the sink
   ...[0, 1, 2].flatMap((section) => [0, 1, 2].map((shelf) => shelfSpot(section, shelf))),
 ].map((s) => ({ archive: 'house', ...s }));
 
@@ -172,7 +172,7 @@ export const STORIES = [
   },
   {
     id: 'gourd',
-    spot: 'bedroom-bed-foot',
+    spot: 'bedroom-bedpost',
     illustration: 'obj_gourd',
     photo: null,
     title: 'The gourd',
@@ -201,6 +201,7 @@ export const STORIES = [
     spot: 'pantry-s3-1',
     illustration: 'wrong_salt-1',
     photo: 'salt-ai-1.jpg',
+    askedIn: 'Italian',
     title: 'Never spill the salt · try 1',
     titleOriginal: 'Non rovesciare il sale',
     language: 'Italian',
@@ -214,6 +215,7 @@ export const STORIES = [
     spot: 'pantry-s3-1',
     illustration: 'wrong_salt-2',
     photo: 'salt-ai-2.jpg',
+    askedIn: 'English',
     title: 'Never spill the salt · try 2',
     titleOriginal: 'Non rovesciare il sale',
     language: 'Italian',
@@ -242,6 +244,64 @@ export const STORIES = [
   })),
 ];
 
+// Stories for the objects that were placeholders. Week 6 stories from the group (told in
+// English for now; the original-language versions can replace them), Karina's umbrella,
+// a flatmate's mirror, and a few found on the web.
+const MORE = {
+  clock: {
+    photo: 'clock.jpg',
+    title: 'Never give a clock as a gift', language: 'English', by: 'Michi',
+    original: 'In Cantonese, “giving a clock” (送鐘, sung zung) sounds exactly like “attending a funeral” (送終), especially a son attending his father’s funeral. So a clock is never given as a present.',
+  },
+  bowl: {
+    photo: 'bowl.jpg',
+    title: 'Leftover grains of rice', language: 'English', by: 'Michi',
+    original: 'Children may be told that every grain of rice they leave in their bowl will leave a mark on their future spouse’s face. The saying is used to teach them not to waste food.',
+  },
+  mug: {
+    photo: 'mug.jpg',
+    title: 'Never have mango with milk', language: 'English', by: 'Alessandro',
+    original: 'In Brazil, people used to say that mango with milk (manga com leite) makes you ill, or can even kill you. The story is often linked to plantation times.',
+  },
+  umbrella: {
+    photo: 'umbrella.jpg',
+    title: 'Never open an umbrella indoors', titleOriginal: 'Non aprire l’ombrello in casa', language: 'Italian', by: 'Karina',
+    original: 'In Italia l’ombrello non si apre mai in casa, perché porta sfortuna. È una superstizione che si trova in tanti paesi. Qualcuno dice che sia nata con i grandi ombrelli a molla dell’Ottocento, che aprendosi in una stanza piccola potevano ferire qualcuno.',
+    translation: 'In Italy you never open an umbrella indoors, because it brings bad luck. It’s a superstition found in many countries. Some say it began with the big spring-loaded umbrellas of the 1800s, which could hurt someone when opened in a small room.',
+  },
+  mirror: {
+    photo: 'mirror.jpg',
+    title: 'Look in the mirror when you come back', language: 'English', by: 'a friend from Ukraine',
+    original: 'In Ukraine, if you forget something at home, like your keys, and have to go back for it, you look in the mirror and stick your tongue out at yourself before you leave again. Otherwise the day won’t go well.',
+  },
+  board: {
+    photo: 'board.jpg',
+    title: 'Never leave the bread upside down', language: 'English', source: 'web', from: 'French tradition',
+    original: 'In France, a loaf is never left upside down on the bread board or the table. The story goes that in the Middle Ages the baker turned one loaf over to keep it for the executioner, so nobody else would touch it. An upside-down loaf still brings bad luck to the house.',
+  },
+  teapot: {
+    photo: 'teapot.jpg',
+    title: 'Keep the lid on the teapot', language: 'English', source: 'web', from: 'English tradition',
+    original: 'In England, they say that if you brew a pot of tea and leave the lid off, a stranger will come knocking at the door.',
+  },
+  gourd: {
+    photo: 'gourd.jpg',
+    title: 'A gourd by the bed', language: 'English', source: 'web', from: 'Chinese tradition',
+    original: 'In Chinese homes, a dried bottle gourd (葫芦, hu lu, or wu lou in Cantonese) is hung by the bed to keep illness away. Gourds once held medicine, so it is believed to absorb sickness and bad energy. Its name also sounds like 福禄 (fu lu): fortune and a long life.',
+  },
+  pot: {
+    photo: 'pot.jpg',
+    title: 'Stir the pot clockwise', language: 'English', source: 'web', from: 'Celtic and Northern European tradition',
+    original: 'A pot is stirred clockwise, the way the sun moves. Stirring it the other way, “widdershins”, was said to bring bad luck to the house.',
+  },
+};
+STORIES.forEach((s) => { if (MORE[s.id]) Object.assign(s, MORE[s.id], { pending: false }); });
+STORIES.push({
+  id: 'broken-mirror', spot: 'bathroom-mirror', illustration: 'obj_broken-mirror', photo: 'broken-mirror.jpg',
+  title: 'Seven years of bad luck', language: 'English', source: 'web', from: 'Ancient Rome',
+  original: 'Breaking a mirror brings seven years of bad luck. The number is often traced back to the ancient Romans, who believed that life renewed itself every seven years.',
+});
+
 export const CYCLE_MS = 3500; // half a turn: the two kitchen groups take turns to move
 export const PANTRY_MS = CYCLE_MS; // the pantry changes one shelf spot at the same pace
 
@@ -261,8 +321,8 @@ export const KITCHEN = {
 export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-pot': 46, board: 64, pot: 46 };
 // Heights on the pantry shelves (a column is about 88px wide)
 Object.assign(SIZES, {
-  'salt-try-1': 38, 'salt-try-2': 50, 'wrong-ff-pt-1': 46, 'wrong-ff-pt-2': 46, 'wrong-ff-en-1': 46, 'wrong-ff-en-2': 36,
-  'wrong-pear-yue': 44, 'wrong-pear-en': 44, 'wrong-ink-bn': 46, 'wrong-ink-en': 32,
+  'salt-try-1': 43, 'salt-try-2': 56, 'wrong-ff-pt-1': 52, 'wrong-ff-pt-2': 52, 'wrong-ff-en-1': 52, 'wrong-ff-en-2': 40,
+  'wrong-pear-yue': 49, 'wrong-pear-en': 49, 'wrong-ink-bn': 52, 'wrong-ink-en': 36,
 });
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 

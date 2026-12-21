@@ -143,7 +143,7 @@ function StoryCard({ story, pos, lit, onClose }) {
         <div className={`card-img${photoSrc(story) ? '' : ' illus'}`}><img src={img} alt="" /></div>
         <div className="card-body">
           <h2>{story.title}</h2>
-          {story.language && <p className="card-meta">{story.titleOriginal ? `${story.titleOriginal} · ` : ''}{story.language}</p>}
+          {story.language && story.source !== 'web' && <p className="card-meta">{story.titleOriginal ? `${story.titleOriginal} · ` : ''}{story.language}</p>}
           {story.askedIn && <p className="card-meta">Asked in {story.askedIn}</p>}
           {story.pending && !isPantry && <p className="card-text">This object's story is still to be added.</p>}
           {story.pending && isPantry && (
@@ -168,6 +168,7 @@ function StoryCard({ story, pos, lit, onClose }) {
                   </button>
                 )}
                 {story.by && <span className="card-by">Shared by {story.by}</span>}
+                {story.source === 'web' && <span className="card-by">Found on the web{story.from ? ` · ${story.from}` : ''}</span>}
               </div>
             </>
           )}
