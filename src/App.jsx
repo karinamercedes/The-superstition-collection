@@ -268,22 +268,41 @@ export default function App() {
       return next;
     });
   }, [stories]);
-  // Like the kitchen: every couple of seconds one shelf spot swaps its object for one
-  // from the archive that isn't on view, never one that looks like an object already showing.
+  // Like the kitchen: one shelf spot changes at a time, at the house's pace. The object
+  // that has waited longest off the shelves comes in, away from the spot that changed last,
+  // and the one it replaces waits its turn. Never two look-alikes on view at once.
   const pantryTick = useTick(PANTRY_MS);
+  const pantryQueue = useRef([]);
   useEffect(() => {
     if (pantryTick === 0) return;
     setPantryView((view) => {
       const byId = Object.fromEntries(stories.filter(isPantry).map((s) => [s.id, s]));
       const look = (id) => byId[id]?.iconUrl || byId[id]?.illustration || id;
-      const spots = Object.keys(view).filter((sp) => sp !== openRef.current?.spot && sp !== pantryTurn.current);
-      if (!spots.length) return view;
-      const spot = spots[Math.floor(Math.random() * spots.length)];
-      const elsewhere = new Set(Object.entries(view).filter(([k]) => k !== spot).map(([, v]) => look(v)));
-      const pool = Object.keys(byId).filter((id) => id !== view[spot] && !Object.values(view).includes(id) && !elsewhere.has(look(id)));
-      if (!pool.length) return view;
+      const onView = new Set(Object.values(view));
+      // waiting objects, longest first
+      const queue = [...pantryQueue.current.filter((id) => byId[id] && !onView.has(id)),
+        ...Object.keys(byId).filter((id) => !onView.has(id) && !pantryQueue.current.includes(id))];
+      if (!queue.length) return view;
+      // prefer one that looks different from everything on view, so the change can be seen
+      const shownLooks = new Set(Object.values(view).map(look));
+      const next = queue.find((id) => !shownLooks.has(look(id))) || queue[0];
+      const where = ([c, r]) => [Number(c), Number(r)];
+      const pos = (sp) => where(sp.replace('pantry-s', '').split('-'));
+      const last = pantryTurn.current ? pos(pantryTurn.current) : null;
+      const far = (sp) => !last || Math.max(Math.abs(pos(sp)[0] - last[0]), Math.abs(pos(sp)[1] - last[1])) > 1;
+      // a look-alike (like the other salt try) swaps in its twin's spot
+      const twin = Object.keys(view).find((sp) => look(view[sp]) === look(next));
+      let spot = twin;
+      if (!spot) {
+        const free = Object.keys(view).filter((sp) => sp !== openRef.current?.spot);
+        const away = free.filter(far);
+        const choice = away.length ? away : free;
+        spot = choice[Math.floor(Math.random() * choice.length)];
+      }
+      if (!spot || spot === openRef.current?.spot) return view;
+      pantryQueue.current = [...queue.filter((id) => id !== next), view[spot]];
       pantryTurn.current = spot;
-      return { ...view, [spot]: pool[Math.floor(Math.random() * pool.length)] };
+      return { ...view, [spot]: next };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pantryTick]);

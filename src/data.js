@@ -237,8 +237,8 @@ export const STORIES = [
   ].map(([id, spot, illustration, title]) => ({ id: `wrong-${id}`, spot, illustration, title, pending: true, right: false })),
 ];
 
-export const PANTRY_MS = 2000; // the pantry: one shelf spot changes every 2 seconds
 export const CYCLE_MS = 3500; // half a turn: the two kitchen groups take turns to move
+export const PANTRY_MS = CYCLE_MS; // the pantry changes one shelf spot at the same pace
 
 // Vertical sections: like one directional speaker each, a section shows at most
 // one object at a time. The kitchen opens with the mug, the pot, the clay pot and
