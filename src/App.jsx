@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import House from './House';
 import Share from './Share';
 import Frame from './Frame';
-import { ITEMS, SPOTS, STORIES, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf } from './data';
+import { ITEMS, SPOTS, STORIES, PANTRY_MS, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf } from './data';
 import './App.css';
 
 const mod = (n, m) => ((n % m) + m) % m;
@@ -256,7 +256,7 @@ export default function App() {
   // at a time, a spot changes to another picture from the archive: never the one it
   // already shows, and if possible one that isn't on view elsewhere.
   const [pantryView, setPantryView] = useState({});
-  const pantryTurn = useRef(0);
+  const pantryTurn = useRef(null); // the spot that changed last
   useEffect(() => {
     setPantryView((view) => {
       const shown = new Set(Object.values(view));
@@ -268,23 +268,25 @@ export default function App() {
       return next;
     });
   }, [stories]);
+  // Like the kitchen: every couple of seconds one shelf spot swaps its object for one
+  // from the archive that isn't on view, never one that looks like an object already showing.
+  const pantryTick = useTick(PANTRY_MS);
   useEffect(() => {
-    if (tick === 0) return;
+    if (pantryTick === 0) return;
     setPantryView((view) => {
-      // only the spots that hold more than one object take turns
-      const spots = Object.keys(view).sort().filter((sp) => stories.filter((s) => isPantry(s) && s.spot === sp).length > 1);
-      if (spots.length === 0) return view;
-      const spot = spots[pantryTurn.current % spots.length];
-      pantryTurn.current += 1;
-      if (openRef.current?.spot === spot) return view;
-      // each shelf spot takes turns between the objects that belong to it (like the two salt tries)
-      const current = view[spot];
-      const pool = stories.filter((s) => isPantry(s) && s.spot === spot && s.id !== current).map((s) => s.id);
+      const byId = Object.fromEntries(stories.filter(isPantry).map((s) => [s.id, s]));
+      const look = (id) => byId[id]?.iconUrl || byId[id]?.illustration || id;
+      const spots = Object.keys(view).filter((sp) => sp !== openRef.current?.spot && sp !== pantryTurn.current);
+      if (!spots.length) return view;
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      const elsewhere = new Set(Object.entries(view).filter(([k]) => k !== spot).map(([, v]) => look(v)));
+      const pool = Object.keys(byId).filter((id) => id !== view[spot] && !Object.values(view).includes(id) && !elsewhere.has(look(id)));
       if (!pool.length) return view;
+      pantryTurn.current = spot;
       return { ...view, [spot]: pool[Math.floor(Math.random() * pool.length)] };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tick]);
+  }, [pantryTick]);
 
   const scale = size ? size.h / WORLD_H : 1;
   const viewW = size ? size.w / scale : 1000;

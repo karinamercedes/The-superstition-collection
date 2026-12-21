@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:hover { transform: translateY(-3px); --btn-fill: var(--paper); color: var(--ink); }
 
 .title { margin: 0; line-height: 0; }
-.title img { display: block; height: clamp(52px, 5.8vw, 80px); width: auto; }
+.title img { display: block; height: clamp(52px, 5.8vw, 80px); width: auto; transform: translateY(3%); } /* the drawn frame sits on the same line as the buttons */
 .o1 { color: #8fb38c; }
 .o2 { color: var(--orange); }
 .o3 { color: #d9a77e; }
@@ -526,7 +526,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-weight: 500;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  color: #fff;
 }
 .open-me {
   position: absolute;

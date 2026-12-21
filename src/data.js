@@ -233,9 +233,11 @@ export const STORIES = [
     ['clay-pot', 'pantry-s2-3', 'obj_clay-pot', 'The clay water pot'],
     ['flip-flops', 'pantry-s3-3', 'obj_flip-flops', 'The flip-flop'],
     ['board', 'pantry-s4-3', 'kitchen_board', 'The chopping board'],
+    ['bowl', 'pantry-s4-1', 'kitchen_bowl', 'The bowl'], // waits off the shelves until a spot changes
   ].map(([id, spot, illustration, title]) => ({ id: `wrong-${id}`, spot, illustration, title, pending: true, right: false })),
 ];
 
+export const PANTRY_MS = 2000; // the pantry: one shelf spot changes every 2 seconds
 export const CYCLE_MS = 3500; // half a turn: the two kitchen groups take turns to move
 
 // Vertical sections: like one directional speaker each, a section shows at most
@@ -255,7 +257,7 @@ export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-
 // Heights on the pantry shelves (a column is about 88px wide)
 Object.assign(SIZES, {
   'salt-try-1': 38, 'salt-try-2': 38, 'wrong-umbrella': 76, 'wrong-mug': 46, 'wrong-clock': 56, 'wrong-mirror': 64,
-  'wrong-teapot': 46, 'wrong-pear': 50, 'wrong-gourd': 62, 'wrong-pot': 46, 'wrong-clay-pot': 51, 'wrong-flip-flops': 34, 'wrong-board': 62,
+  'wrong-teapot': 46, 'wrong-pear': 50, 'wrong-gourd': 62, 'wrong-pot': 46, 'wrong-clay-pot': 51, 'wrong-flip-flops': 34, 'wrong-board': 62, 'wrong-bowl': 36,
 });
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 
