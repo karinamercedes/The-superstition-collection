@@ -189,6 +189,7 @@ export default function Share({ onClose, onAdd }) {
       iconUrl: ic?.url,
       room: u.room,
       place: u.place,
+      heightCm: Number(u.heightCm) || undefined,
       right,
       feedback: right ? undefined : imageFeedback.join(' '),
     };

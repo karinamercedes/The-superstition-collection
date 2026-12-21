@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import House from './House';
 import Share from './Share';
 import Frame from './Frame';
-import { ITEMS, SPOTS, STORIES, PANTRY_MS, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf } from './data';
+import { ITEMS, SPOTS, STORIES, PANTRY_MS, ROOMS, WORLD_W, WORLD_H, CYCLE_MS, KITCHEN, SIZES, SPOT_MAX, PANTRY_SPOTS, PLACES, sectionOf, visitorHeight } from './data';
 import './App.css';
 
 const mod = (n, m) => ((n % m) + m) % m;
@@ -97,7 +97,7 @@ function SpotButton({ className, ...rest }) {
 function Spots({ placed, stories, pantryView, tick, open, onOpen, highlight, pantryOpen }) {
   const bySpot = placeStories(placed, stories, pantryView);
   const slow = Math.floor(tick / 2);
-  const visitorSpots = stories.filter((s) => s.place).map((s) => ({ id: s.spot, room: s.room, x: s.x, y: s.y, h: 46, archive: 'house' }));
+  const visitorSpots = stories.filter((s) => s.place).map((s) => ({ id: s.spot, room: s.room, x: s.x, y: s.y, h: visitorHeight(s.heightCm, s.y), archive: 'house' }));
   return [...SPOTS, ...visitorSpots].map((spot) => {
     const here = bySpot[spot.id];
     if (!here || !here.length) return null;

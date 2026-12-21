@@ -269,6 +269,15 @@ export const SECTION_BOUNDS = {
   bedroom: [[1850, 'bed'], [2050, 'bedside'], [2300, 'drawers'], [2650, 'wardrobe']],
   bathroom: [[2830, 'toilet'], [3000, 'sink'], [3300, 'bath']],
 };
+// How tall a visitor's object is drawn, from its real height. The house exaggerates
+// small things so they can be seen (a 10cm mug is 34px) while big ones keep their
+// proportion to the furniture (a 2m wardrobe is about 300px, a door about 280px).
+// A gentle curve joins the two. The object never reaches above the ceiling.
+export function visitorHeight(cm, surfaceY) {
+  const h = cm > 0 ? 6.4 * cm ** 0.727 : 46;
+  return Math.round(Math.max(26, Math.min(h, surfaceY - CEILING - 8)));
+}
+
 export const sectionOf = (room, x) => (SECTION_BOUNDS[room] || []).find(([end]) => x < end)?.[1];
 
 // The surfaces the AI can put a visitor's object on, room by room. The object
