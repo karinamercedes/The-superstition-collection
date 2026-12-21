@@ -210,7 +210,7 @@ export const STORIES = [
   },
   {
     id: 'salt-try-2',
-    spot: 'pantry-s2-2',
+    spot: 'pantry-s1-2',
     illustration: 'obj_salt',
     photo: 'salt-ai-2.jpg',
     title: 'Never spill the salt · try 2',
@@ -222,10 +222,11 @@ export const STORIES = [
   },
   // placeholders, so the cupboard shows how a full AI wrong collection looks
   ...[
-    ['mug', 'pantry-s1-1', 'kitchen_mug', 'The mug'],
-    ['teapot', 'pantry-s2-1', 'kitchen_teapot', 'The teapot'],
+    ['umbrella', 'pantry-s1-1', 'entrance_umbrella-stand', 'The umbrella'],
+    ['mug', 'pantry-s2-1', 'kitchen_mug', 'The mug'],
     ['clock', 'pantry-s3-1', 'obj_clock', 'The clock'],
-    ['bowl', 'pantry-s4-1', 'kitchen_bowl', 'The bowl'],
+    ['mirror', 'pantry-s4-1', 'bedroom_mirror', 'The mirror'],
+    ['teapot', 'pantry-s2-2', 'kitchen_teapot', 'The teapot'],
     ['pear', 'pantry-s3-2', 'obj_pear', 'The pear'],
     ['gourd', 'pantry-s4-2', 'obj_gourd', 'The gourd'],
     ['pot', 'pantry-s1-3', 'kitchen_pot', 'The cooking pot'],
@@ -253,8 +254,8 @@ export const KITCHEN = {
 export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-pot': 46, board: 64, pot: 46 };
 // Heights on the pantry shelves (a column is about 88px wide)
 Object.assign(SIZES, {
-  'salt-try-1': 38, 'salt-try-2': 38, 'wrong-mug': 50, 'wrong-teapot': 46, 'wrong-clock': 60, 'wrong-bowl': 36,
-  'wrong-pear': 52, 'wrong-gourd': 64, 'wrong-pot': 46, 'wrong-clay-pot': 60, 'wrong-flip-flops': 36, 'wrong-board': 64,
+  'salt-try-1': 38, 'salt-try-2': 38, 'wrong-umbrella': 76, 'wrong-mug': 46, 'wrong-clock': 56, 'wrong-mirror': 64,
+  'wrong-teapot': 46, 'wrong-pear': 50, 'wrong-gourd': 62, 'wrong-pot': 46, 'wrong-clay-pot': 51, 'wrong-flip-flops': 34, 'wrong-board': 62,
 });
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 

@@ -144,8 +144,11 @@ function StoryCard({ story, pos, lit, onClose }) {
         <div className="card-body">
           <h2>{story.title}</h2>
           {story.language && <p className="card-meta">{story.titleOriginal ? `${story.titleOriginal} · ` : ''}{story.language}</p>}
-          {story.pending && <p className="card-text">This object's story is still to be added.</p>}
-          {isPantry && (
+          {story.pending && !isPantry && <p className="card-text">This object's story is still to be added.</p>}
+          {story.pending && isPantry && (
+            <p className="card-text">This is a placeholder for the MVP. When a visitor agrees to share it, the object the AI got wrong shows here, with their story and their feedback on what the AI missed.</p>
+          )}
+          {isPantry && !story.pending && (
             <>
               {story.feedback && <p className="card-label">What the AI got wrong</p>}
               {story.feedback && <p className="card-text">{story.feedback}</p>}
@@ -268,16 +271,15 @@ export default function App() {
   useEffect(() => {
     if (tick === 0) return;
     setPantryView((view) => {
-      const spots = Object.keys(view).sort();
-      const archive = stories.filter(isPantry).map((s) => s.id);
-      if (spots.length === 0 || archive.length < 2) return view;
+      // only the spots that hold more than one object take turns
+      const spots = Object.keys(view).sort().filter((sp) => stories.filter((s) => isPantry(s) && s.spot === sp).length > 1);
+      if (spots.length === 0) return view;
       const spot = spots[pantryTurn.current % spots.length];
       pantryTurn.current += 1;
       if (openRef.current?.spot === spot) return view;
+      // each shelf spot takes turns between the objects that belong to it (like the two salt tries)
       const current = view[spot];
-      const elsewhere = new Set(Object.entries(view).filter(([k]) => k !== spot).map(([, v]) => v));
-      // only objects that aren't on a shelf already, so the same one never shows twice
-      const pool = archive.filter((id) => id !== current && !elsewhere.has(id));
+      const pool = stories.filter((s) => isPantry(s) && s.spot === spot && s.id !== current).map((s) => s.id);
       if (!pool.length) return view;
       return { ...view, [spot]: pool[Math.floor(Math.random() * pool.length)] };
     });

@@ -526,6 +526,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-weight: 500;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  color: #fff;
 }
 .open-me {
   position: absolute;
