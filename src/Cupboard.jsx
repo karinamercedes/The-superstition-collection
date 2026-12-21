@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { PANTRY } from './data';
+import Frame from './Frame';
 
 const INK = '#2b2b2b';
 const box = { left: PANTRY.left, top: PANTRY.top, width: PANTRY.width, height: PANTRY.height };
@@ -58,11 +59,12 @@ export function CupboardFront({ open, onDoors }) {
         <Door side="r" open={open} onClick={onDoors} />
         <div className="cupboard-label">AI GOT IT WRONG?!</div>
       </div>
-      <p className="open-me" style={{ left: PANTRY.left + PANTRY.width + 95, top: 150 }}>
-        {open
+      <div className="open-me" style={{ left: PANTRY.left + PANTRY.width + 95, top: 150 }}>
+        <Frame seed={41} fill="var(--peach)" width={1.75} />
+        <span>{open
           ? 'This is the AI wrong collection. Pick an object to see what the AI got wrong'
-          : 'This is the AI wrong collection. Open the doors to see what the AI got wrong'}
-      </p>
+          : 'This is the AI wrong collection. Open the doors to see what the AI got wrong'}</span>
+      </div>
     </>
   );
 }

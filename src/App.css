@@ -516,13 +516,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .door:focus-visible { outline: 2px dashed var(--orange); outline-offset: 4px; }
 .cupboard-label {
   position: absolute;
-  left: 118px;
-  top: 1px;
+  left: 112px;
+  top: -1px;
   transform: rotate(-2deg);
   background: var(--orange);
   border: 2px solid var(--ink);
-  padding: 2px 12px 1px;
-  font-size: 17px;
+  padding: 2px 13px 1px;
+  font-size: 19px;
   font-weight: 500;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -531,17 +531,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute;
   width: 180px;
   margin: 0;
-  background: var(--orange);
-  border: 2px solid var(--ink);
-  padding: 9px 13px;
+  padding: 10px 14px;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
-  color: #fff;
+  color: var(--ink);
   rotate: 2deg;
   pointer-events: none;
   animation: note-float 3s ease-in-out infinite;
 }
+.open-me > span { position: relative; display: block; }
 @keyframes note-float { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
 .spot:disabled { cursor: default; }
 .spot:disabled:hover img { transform: none; }

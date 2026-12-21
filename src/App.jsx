@@ -258,7 +258,10 @@ export default function App() {
     setPantryView((view) => {
       const shown = new Set(Object.values(view));
       const next = { ...view };
+      // every object starts on its own spot; a newly added one takes its spot straight away
       stories.filter(isPantry).forEach((s) => { if (!shown.has(s.id) && !next[s.spot]) next[s.spot] = s.id; });
+      const newest = stories.filter((s) => isPantry(s) && !STORIES.includes(s)).pop();
+      if (newest && !shown.has(newest.id)) next[newest.spot] = newest.id;
       return next;
     });
   }, [stories]);
@@ -273,8 +276,9 @@ export default function App() {
       if (openRef.current?.spot === spot) return view;
       const current = view[spot];
       const elsewhere = new Set(Object.entries(view).filter(([k]) => k !== spot).map(([, v]) => v));
-      let pool = archive.filter((id) => id !== current && !elsewhere.has(id));
-      if (!pool.length) pool = archive.filter((id) => id !== current);
+      // only objects that aren't on a shelf already, so the same one never shows twice
+      const pool = archive.filter((id) => id !== current && !elsewhere.has(id));
+      if (!pool.length) return view;
       return { ...view, [spot]: pool[Math.floor(Math.random() * pool.length)] };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps

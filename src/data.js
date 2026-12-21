@@ -199,6 +199,7 @@ export const STORIES = [
   {
     id: 'salt-try-1',
     spot: 'pantry-s1-2',
+    illustration: 'obj_salt',
     photo: 'salt-ai-1.jpg',
     title: 'Never spill the salt · try 1',
     titleOriginal: 'Non rovesciare il sale',
@@ -210,6 +211,7 @@ export const STORIES = [
   {
     id: 'salt-try-2',
     spot: 'pantry-s2-2',
+    illustration: 'obj_salt',
     photo: 'salt-ai-2.jpg',
     title: 'Never spill the salt · try 2',
     titleOriginal: 'Non rovesciare il sale',
@@ -218,6 +220,19 @@ export const STORIES = [
       'Closer to my story, but the grandma sprinkles the salt in front of her face instead of over her left shoulder. And in my memory it was me who threw it, not her.',
     storyOf: 'salt',
   },
+  // placeholders, so the cupboard shows how a full AI wrong collection looks
+  ...[
+    ['mug', 'pantry-s1-1', 'kitchen_mug', 'The mug'],
+    ['teapot', 'pantry-s2-1', 'kitchen_teapot', 'The teapot'],
+    ['clock', 'pantry-s3-1', 'obj_clock', 'The clock'],
+    ['bowl', 'pantry-s4-1', 'kitchen_bowl', 'The bowl'],
+    ['pear', 'pantry-s3-2', 'obj_pear', 'The pear'],
+    ['gourd', 'pantry-s4-2', 'obj_gourd', 'The gourd'],
+    ['pot', 'pantry-s1-3', 'kitchen_pot', 'The cooking pot'],
+    ['clay-pot', 'pantry-s2-3', 'obj_clay-pot', 'The clay water pot'],
+    ['flip-flops', 'pantry-s3-3', 'obj_flip-flops', 'The flip-flop'],
+    ['board', 'pantry-s4-3', 'kitchen_board', 'The chopping board'],
+  ].map(([id, spot, illustration, title]) => ({ id: `wrong-${id}`, spot, illustration, title, pending: true, right: false })),
 ];
 
 export const CYCLE_MS = 3500; // half a turn: the two kitchen groups take turns to move
@@ -236,6 +251,11 @@ export const KITCHEN = {
 
 // Natural height of each moving object, and the most a spot can hold.
 export const SIZES = { salt: 29, pear: 45, bowl: 27, mug: 34, teapot: 41, 'clay-pot': 46, board: 64, pot: 46 };
+// Heights on the pantry shelves (a column is about 88px wide)
+Object.assign(SIZES, {
+  'salt-try-1': 38, 'salt-try-2': 38, 'wrong-mug': 50, 'wrong-teapot': 46, 'wrong-clock': 60, 'wrong-bowl': 36,
+  'wrong-pear': 52, 'wrong-gourd': 64, 'wrong-pot': 46, 'wrong-clay-pot': 60, 'wrong-flip-flops': 36, 'wrong-board': 64,
+});
 export const SPOT_MAX = { 'kitchen-shelf-2': 34, 'kitchen-shelf-1-left': 48, 'kitchen-shelf-1-right': 48 };
 
 // Vertical sections of every room (the x where each section ends). Like one
