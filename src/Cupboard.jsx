@@ -62,8 +62,8 @@ export function CupboardFront({ open, onDoors }) {
       <div className="open-me" style={{ left: PANTRY.left + PANTRY.width + 95, top: 150 }}>
         <Frame seed={41} fill="var(--peach)" width={1.75} />
         <span>{open
-          ? 'This is the AI wrong collection. Pick an object to see what the AI got wrong'
-          : 'This is the AI wrong collection. Open the doors to see what the AI got wrong'}</span>
+          ? 'This is the archive of the AI\'s mistakes. Click an object to see what it got wrong'
+          : 'This is the AI wrong collection. Open the cupboard to see the archive of the AI\'s mistakes'}</span>
       </div>
     </>
   );
