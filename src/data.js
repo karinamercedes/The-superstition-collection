@@ -272,8 +272,9 @@ const MORE = {
   mirror: {
     photo: 'mirror.jpg',
     title: 'Look in the mirror when you come back', language: 'English', by: 'a friend from Ukraine',
-    original: 'In Ukraine, if you forget something at home, like your keys, and have to go back for it, you look in the mirror and stick your tongue out at yourself before you leave again. Otherwise the day won’t go well.',
+    original: 'In Ukrainian folk belief, going back home after you have already left is a bad omen. It could break your good luck, throw you off your path or invite misfortune. Mirrors, meanwhile, had an almost magical meaning: they were thought to reflect not only how a person looks, but also their energy.\n\nThat is why, if you had to go back, you looked in the mirror and stuck your tongue out at yourself. The gesture was meant to trick the bad omen, ward off negative energy and leave any misfortune behind.\n\nBut the most interesting part is the gesture itself. Sticking your tongue out at your reflection is almost like making fun of superstition, as if you were telling fate: “Not today! I’m in control!”',
   },
+
   board: {
     photo: 'board.jpg',
     title: 'Never leave the bread upside down', language: 'English', source: 'web', from: 'French tradition',

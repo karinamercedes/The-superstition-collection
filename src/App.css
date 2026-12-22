@@ -235,7 +235,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-body .card-label { margin: 16px 0 0; font-weight: 700; text-transform: uppercase; font-size: 14px; letter-spacing: 0.04em; }
 .card-body .card-label + .card-text { margin-top: 4px; }
 .card-body .card-note, .modal .card-note { font-size: 14px; font-weight: 300; color: #555; font-style: normal; }
-.card-body .card-text { margin: 16px 0; line-height: 1.4; }
+.card-body .card-text { margin: 16px 0; line-height: 1.4; white-space: pre-line; }
 .card-actions { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .card-by { font-size: 14px; font-weight: 300; color: #555; }
 .btn-small {
